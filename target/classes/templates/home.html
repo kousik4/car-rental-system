@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Wheels - Premium Car Rentals</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom Style -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="animated-fade-in">
+
+    <!-- Navbar Fragment -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill mb-3">
+                        <i class="bi bi-stars me-1"></i>Next-Generation Mobility
+                    </span>
+                    <h1 class="hero-title">Drive The Future, Today.</h1>
+                    <p class="hero-subtitle">
+                        Unlock immediate access to a handpicked fleet of premium vehicles. Simple digital reservations, transparent pricing, and instant approval.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="/customer/cars" class="btn btn-primary-custom px-4 py-3">
+                            <i class="bi bi-car-front-fill me-2"></i>Browse Our Fleet
+                        </a>
+                        <a href="/register" class="btn btn-secondary-custom px-4 py-3">
+                            Join Now
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 hero-image-container text-center">
+                    <!-- Elegant representation of a car using premium styling or placeholder -->
+                    <img th:src="@{/uploads/tesla_model_s.jpg}" alt="Featured Tesla Car" class="img-fluid rounded-4 shadow-lg border border-secondary" style="max-height: 380px; object-fit: cover; filter: brightness(0.95);" onerror="this.src='https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=600'">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Search/Filter Bar -->
+    <section class="py-4">
+        <div class="container">
+            <div class="glass-card p-4">
+                <form action="/customer/cars" method="GET" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label form-label-custom"><i class="bi bi-tag me-1"></i>Select Brand</label>
+                        <select name="brand" class="form-select form-control-custom">
+                            <option value="">All Brands</option>
+                            <option th:each="b : ${brands}" th:value="${b}" th:text="${b}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label form-label-custom"><i class="bi bi-palette me-1"></i>Select Type</label>
+                        <select name="type" class="form-select form-control-custom">
+                            <option value="">All Types</option>
+                            <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button type="submit" class="btn btn-primary-custom py-2">
+                            <i class="bi bi-search me-2"></i>Search Vehicles
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Cars -->
+    <section class="py-5 my-3">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="h2 mb-1">Featured Vehicles</h2>
+                    <p class="text-secondary small mb-0">Our most popular drives, ready for your next journey.</p>
+                </div>
+                <a href="/customer/cars" class="text-primary text-decoration-none small fw-semibold">
+                    View All Cars <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- Loop through featured cars -->
+                <div class="col-lg-4 col-md-6" th:each="car : ${featuredCars}">
+                    <div class="glass-card car-card">
+                        <div class="car-card-img-wrapper">
+                            <img th:src="${car.imageUrl}" th:alt="${car.brand} + ' ' + ${car.model}" class="car-card-img" onerror="this.src='https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600'">
+                            <span class="car-card-badge text-success" th:text="${car.status}">AVAILABLE</span>
+                        </div>
+                        <div class="p-4">
+                            <h5 class="mb-1" th:text="${car.brand} + ' ' + ${car.model}">Car Model</h5>
+                            <p class="text-secondary small mb-2" th:text="${car.type}">Sedan</p>
+                            
+                            <div class="car-price-tag mb-3">
+                                $<span th:text="${car.pricePerDay}">50.00</span>
+                                <span class="car-price-unit">/ day</span>
+                            </div>
+
+                            <div class="car-spec-grid">
+                                <div class="car-spec-item">
+                                    <i class="bi bi-fuel-pump"></i>
+                                    <span th:text="${car.fuelType}">Petrol</span>
+                                </div>
+                                <div class="car-spec-item">
+                                    <i class="bi bi-gear-wide-connected"></i>
+                                    <span th:text="${car.transmission}">Auto</span>
+                                </div>
+                                <div class="car-spec-item">
+                                    <i class="bi bi-people"></i>
+                                    <span th:text="${car.seatingCapacity} + ' Seats'">5 Seats</span>
+                                </div>
+                            </div>
+
+                            <div class="d-grid mt-3">
+                                <a th:href="@{/customer/cars/{id}(id=${car.id})}" class="btn btn-primary-custom py-2">
+                                    Book Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Fallback if no featured cars -->
+                <div class="col-12 text-center py-5 glass-card" th:if="${#lists.isEmpty(featuredCars)}">
+                    <i class="bi bi-emoji-neutral fs-1 text-secondary mb-3 d-block"></i>
+                    <p class="text-secondary">No vehicles are currently available. Please check back later!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="py-5 bg-black bg-opacity-20 border-top border-bottom border-secondary border-opacity-10 my-4">
+        <div class="container">
+            <h2 class="text-center mb-5">Why Antigravity Wheels?</h2>
+            <div class="row g-4">
+                <div class="col-md-4 text-center">
+                    <div class="p-3">
+                        <i class="bi bi-lightning-charge-fill text-primary fs-1 mb-3 d-inline-block"></i>
+                        <h5>Instant Approval</h5>
+                        <p class="text-secondary small">Rent in minutes. Our smart reservation system processes your requests instantaneously.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="p-3">
+                        <i class="bi bi-shield-fill-check text-primary fs-1 mb-3 d-inline-block"></i>
+                        <h5>Fully Insured Fleet</h5>
+                        <p class="text-secondary small">Drive with absolute peace of mind. Every vehicle in our system comes with fully comprehensive insurance.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="p-3">
+                        <i class="bi bi-chat-heart-fill text-primary fs-1 mb-3 d-inline-block"></i>
+                        <h5>24/7 Roadside Assistance</h5>
+                        <p class="text-secondary small">We are always with you. Our support and assistance teams are available around the clock.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

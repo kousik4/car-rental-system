@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Antigravity Wheels</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="animated-fade-in">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="h3 mb-4"><i class="bi bi-credit-card me-2 text-primary"></i>Complete Your Payment</h1>
+
+                <div th:if="${error}" class="alert-custom alert-custom-danger mb-4">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Booking Summary -->
+                    <div class="col-md-5">
+                        <div class="glass-card p-4">
+                            <h6 class="text-white mb-3"><i class="bi bi-receipt me-2 text-primary"></i>Booking Summary</h6>
+                            <div class="car-card-img-wrapper rounded-3 overflow-hidden mb-3" style="height:160px;">
+                                <img th:src="${booking.car.imageUrl}" th:alt="${booking.car.brand}" class="w-100 h-100" style="object-fit:cover;"
+                                     onerror="this.src='https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&amp;fit=crop&amp;q=80&amp;w=600'">
+                            </div>
+                            <h5 class="mb-1" th:text="${booking.car.brand} + ' ' + ${booking.car.model}">Car</h5>
+                            <p class="text-secondary small mb-3" th:text="${booking.car.type}">Type</p>
+                            <hr class="border-secondary opacity-25">
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-secondary">Pickup:</span>
+                                <span class="fw-semibold" th:text="${booking.startDate}">-</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-secondary">Return:</span>
+                                <span class="fw-semibold" th:text="${booking.endDate}">-</span>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-2">
+                                <span class="text-secondary">Duration:</span>
+                                <span class="fw-semibold" th:text="${booking.rentalDays} + ' day(s)'">-</span>
+                            </div>
+                            <hr class="border-secondary opacity-25">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-secondary">Total Due:</span>
+                                <span class="car-price-tag">$<span th:text="${booking.totalPrice}">0.00</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Form -->
+                    <div class="col-md-7">
+                        <div class="glass-card p-4">
+                            <h6 class="text-white mb-4"><i class="bi bi-shield-lock me-2 text-primary"></i>Secure Payment</h6>
+                            <form action="/customer/pay" method="POST" class="needs-validation-custom" id="paymentForm">
+                                <input type="hidden" name="bookingId" th:value="${booking.id}">
+
+                                <div class="mb-3">
+                                    <label class="form-label form-label-custom">Payment Method</label>
+                                    <select name="paymentMethod" id="paymentMethod" class="form-select form-control-custom" onchange="toggleCardSection(this.value)" required>
+                                        <option value="">Select Method</option>
+                                        <option value="Credit Card">Credit Card</option>
+                                        <option value="Debit Card">Debit Card</option>
+                                        <option value="PayPal">PayPal</option>
+                                        <option value="Net Banking">Net Banking</option>
+                                        <option value="Cash on Delivery">Cash on Delivery</option>
+                                    </select>
+                                </div>
+
+                                <!-- Card Details (shown only for Credit/Debit Card) -->
+                                <div id="cardSection" style="display:none;">
+                                    <div class="mb-3">
+                                        <label class="form-label form-label-custom">Card Number</label>
+                                        <input type="text" id="cardNumber" name="cardNumber" class="form-control form-control-custom"
+                                               placeholder="1234 5678 9012 3456" maxlength="19"
+                                               oninput="formatCardNumber(this)">
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label form-label-custom">Expiry (MM/YY)</label>
+                                            <input type="text" class="form-control form-control-custom" placeholder="MM/YY" maxlength="5">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label form-label-custom">CVV</label>
+                                            <input type="password" class="form-control form-control-custom" placeholder="•••" maxlength="3">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid mt-2">
+                                    <button type="submit" class="btn btn-primary-custom py-3">
+                                        <i class="bi bi-lock-fill me-2"></i>Pay $<span th:text="${booking.totalPrice}">0.00</span> Securely
+                                    </button>
+                                </div>
+                                <p class="text-secondary text-center small mt-3 mb-0">
+                                    <i class="bi bi-shield-check me-1 text-success"></i>256-bit SSL encrypted transaction
+                                </p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function toggleCardSection(method) {
+            const cardSection = document.getElementById('cardSection');
+            if (method === 'Credit Card' || method === 'Debit Card') {
+                cardSection.style.display = 'block';
+            } else {
+                cardSection.style.display = 'none';
+            }
+        }
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\D/g, '').substring(0, 16);
+            input.value = value.match(/.{1,4}/g)?.join(' ') || value;
+        }
+    </script>
+</body>
+</html>

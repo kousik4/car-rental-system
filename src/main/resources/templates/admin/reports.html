@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Revenue | Antigravity Wheels Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body class="animated-fade-in">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container-fluid px-4 py-4">
+        <h1 class="h3 mb-1">Revenue Reports</h1>
+        <p class="text-secondary small mb-4">Financial overview and rental statistics</p>
+
+        <!-- Summary Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="glass-card stat-card">
+                    <p class="text-secondary small mb-1">Total Revenue Collected</p>
+                    <div class="stat-card-value text-success">$<span th:text="${totalRevenue}">0</span></div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Completed Payments</span>
+                    <i class="bi bi-wallet2 stat-card-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card stat-card">
+                    <p class="text-secondary small mb-1">Total Approved Bookings</p>
+                    <div class="stat-card-value text-primary" th:text="${#lists.size(bookings)}">0</div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Approved Rentals</span>
+                    <i class="bi bi-journal-check stat-card-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card stat-card">
+                    <p class="text-secondary small mb-1">Total Payments</p>
+                    <div class="stat-card-value" th:text="${#lists.size(payments)}">0</div>
+                    <span class="badge bg-info-subtle text-info border border-info-subtle">Payment Records</span>
+                    <i class="bi bi-credit-card-2-back stat-card-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-7">
+                <div class="glass-card p-4">
+                    <h6 class="text-white mb-4"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Top 5 Revenue Bookings</h6>
+                    <canvas id="revenueChart" height="220"></canvas>
+                </div>
+            </div>
+
+            <!-- Payments list -->
+            <div class="col-lg-5">
+                <div class="glass-card p-4">
+                    <h6 class="text-white mb-4"><i class="bi bi-list-check me-2 text-primary"></i>Recent Payments</h6>
+                    <div th:if="${#lists.isEmpty(payments)}" class="text-center text-secondary py-3">
+                        No payments recorded yet.
+                    </div>
+                    <div th:each="p : ${payments}" class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-10">
+                        <div>
+                            <p class="mb-0 fw-semibold small" th:text="'Booking #' + ${p.booking.id}">-</p>
+                            <p class="mb-0 text-secondary" style="font-size:0.72rem;" th:text="${p.paymentMethod} + ' · ' + ${p.transactionId}">-</p>
+                        </div>
+                        <div class="text-end">
+                            <p class="mb-0 fw-semibold text-success small">+$<span th:text="${p.amount}">0</span></p>
+                            <span th:switch="${p.status}">
+                                <span th:case="'COMPLETED'" class="badge bg-success-subtle text-success" style="font-size:0.65rem;">PAID</span>
+                                <span th:case="*" class="badge bg-warning-subtle text-warning" style="font-size:0.65rem;" th:text="${p.status}">-</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approved Bookings Table -->
+        <div class="glass-card overflow-hidden">
+            <div class="p-4 border-bottom border-secondary border-opacity-10">
+                <h6 class="text-white mb-0"><i class="bi bi-table me-2 text-primary"></i>Approved Bookings Detail</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Car</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Days</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${bookings}">
+                            <td class="small text-secondary" th:text="'#' + ${b.id}">-</td>
+                            <td class="small fw-semibold" th:text="${b.user.fullName}">-</td>
+                            <td class="small" th:text="${b.car.brand} + ' ' + ${b.car.model}">-</td>
+                            <td class="small text-secondary" th:text="${b.startDate}">-</td>
+                            <td class="small text-secondary" th:text="${b.endDate}">-</td>
+                            <td class="small text-center" th:text="${b.rentalDays}">-</td>
+                            <td class="fw-semibold text-success small">$<span th:text="${b.totalPrice}">0</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(bookings)}">
+                            <td colspan="7" class="text-center text-secondary py-4">No approved bookings yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/main.js}"></script>
+    <script th:inline="javascript">
+        // Build chart data from top bookings
+        const bookings = /*[[${bookings}]]*/ [];
+        // Since we can't access complex Thymeleaf objects in JS easily, use simpler inline labels
+        const labels = /*[[${bookings.![car.brand + ' ' + car.model]}]]*/ [];
+        const data   = /*[[${bookings.![totalPrice]}]]*/ [];
+
+        if (labels.length > 0) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.slice(0, 5),
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: data.slice(0, 5),
+                        backgroundColor: 'rgba(99,102,241,0.6)',
+                        borderColor: 'rgba(99,102,241,1)',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('revenueChart').parentElement.innerHTML += '<p class="text-secondary text-center small mt-3">No approved booking data to chart yet.</p>';
+        }
+    </script>
+</body>
+</html>

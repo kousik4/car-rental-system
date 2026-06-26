@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Bookings | Antigravity Wheels Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="animated-fade-in">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container-fluid px-4 py-4">
+        <h1 class="h3 mb-1">Manage Bookings</h1>
+        <p class="text-secondary small mb-4">Approve or reject pending rental requests</p>
+
+        <!-- Flash Messages -->
+        <div th:if="${success}" class="alert-custom alert-custom-success mb-4">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="alert-custom alert-custom-danger mb-4">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+        </div>
+
+        <div class="glass-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-custom table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Customer</th>
+                            <th>Car</th>
+                            <th>Dates</th>
+                            <th>Duration</th>
+                            <th>Total</th>
+                            <th>Booked On</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b, stat : ${bookings}">
+                            <td class="text-secondary small" th:text="${stat.index + 1}"></td>
+                            <td>
+                                <p class="mb-0 fw-semibold small" th:text="${b.user.fullName}">Name</p>
+                                <p class="mb-0 text-secondary" style="font-size:0.72rem;" th:text="${b.user.email}">email</p>
+                            </td>
+                            <td>
+                                <p class="mb-0 fw-semibold small" th:text="${b.car.brand} + ' ' + ${b.car.model}">Car</p>
+                                <p class="mb-0 text-secondary" style="font-size:0.72rem;" th:text="${b.car.registrationNumber}">Reg</p>
+                            </td>
+                            <td class="small">
+                                <span th:text="${b.startDate}">-</span>
+                                <br><span class="text-secondary">→ <span th:text="${b.endDate}">-</span></span>
+                            </td>
+                            <td class="small text-center" th:text="${b.rentalDays} + 'd'">-</td>
+                            <td>
+                                <span class="fw-semibold text-accent small">$<span th:text="${b.totalPrice}">0</span></span>
+                            </td>
+                            <td class="small text-secondary" th:text="${#temporals.format(b.createdAt, 'dd MMM yyyy')}">-</td>
+                            <td>
+                                <span th:switch="${b.status}">
+                                    <span th:case="'APPROVED'" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">Approved</span>
+                                    <span th:case="'PENDING'" class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3">Pending</span>
+                                    <span th:case="'REJECTED'" class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">Rejected</span>
+                                    <span th:case="'CANCELLED'" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3">Cancelled</span>
+                                </span>
+                            </td>
+                            <td>
+                                <!-- Actions only for PENDING -->
+                                <div class="d-flex gap-2" th:if="${b.status == 'PENDING'}">
+                                    <form th:action="@{/admin/bookings/approve/{id}(id=${b.id})}" method="POST">
+                                        <button type="submit" class="btn btn-sm btn-outline-success px-2 py-1"
+                                                title="Approve Booking">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/admin/bookings/reject/{id}(id=${b.id})}" method="POST">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1"
+                                                title="Reject Booking"
+                                                onclick="return confirm('Reject this booking?')">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                <span th:if="${b.status != 'PENDING'}" class="text-muted small">—</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(bookings)}">
+                            <td colspan="9" class="text-center text-secondary py-5">
+                                <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>No bookings found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
